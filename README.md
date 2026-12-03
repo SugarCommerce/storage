@@ -98,6 +98,17 @@ under PHP-FPM, where Apache's modules cannot be seen), nginx -- Flywheel's
 too, which core's `$is_nginx` misses -- once the `{prefix}_nginx_xsendfile`
 filter says the internal location is in place.
 
+A file that arrived some other way -- fetched from an address, or named by
+a command on the server -- goes in with `import()`, under the name it is to
+be known by. The name is cleaned to one segment, refused when any part of it
+is an executable's extension, and numbered rather than written over; the
+answer is the path relative to the folder, which `file()` resolves.
+
+```php
+$stored = Folders::get( 'downloads' )->import( $temp, 'Drum Kit.zip' );        // moved: '2026/12/Drum-Kit.zip'
+$stored = Folders::get( 'downloads' )->import( $path, 'kit.zip', copy: true ); // the source stays
+```
+
 `Folders::is_protected( 'downloads' )` asks the site over HTTP and caches the
 answer for an hour. `Folders::server_rules( 'downloads' )` is the nginx text
 for whoever administers the server, since nginx has no per-directory file.
@@ -312,6 +323,10 @@ $record->review_note  = $found->reason;  // translated; escape it where it is sh
   `invoice.pdf.exe` inside is flagged. An `.epub` is a zip of pages and is
   left alone.
 * Phrases in the filename the caller lists are flagged.
+
+A file already on this disk is `$inspector->scan_file( $path, $name )`: the
+same two reads, done here, judged under the name it is to have rather than
+a temporary file's.
 
 The banned extensions default to `Filename::EXECUTABLE` and are a constructor
 argument, as are the phrases. `ZipDirectory::names( $bytes )` lists what a

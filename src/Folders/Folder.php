@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Storage\Folders;
 
+use SugarCommerce\Storage\Files\Filename;
 use SugarCommerce\Storage\Files\Path;
 use SugarCommerce\Storage\Utils\Runtime;
 use WP_Error;
@@ -154,6 +155,103 @@ final class Folder {
 	 */
 	public function file( string $relative ): ?string {
 		return Path::within( $this->path(), $relative );
+	}
+
+	/**
+	 * Put a file that is on this disk into the folder, under a name of its own.
+	 *
+	 * For a file that arrived some other way than an upload form: fetched
+	 * from an address, or copied from a path on the server by a command.
+	 * The name is the one the file is to be known by, not the temporary
+	 * one it has now -- it is cleaned to one segment, refused when any part
+	 * of it is an executable's extension ({@see Filename::refusal()}), and
+	 * numbered when the folder already has a file called that, so nothing
+	 * is written over. Into this month's directory when the folder is
+	 * dated.
+	 *
+	 * Moved, unless asked to copy: a source somebody else still needs --
+	 * a file on the server named by a command -- is copied.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param string $source Where the file is now.
+	 * @param string $name   What it is to be called.
+	 * @param bool   $copy   Copy it, leaving the source where it is.
+	 *
+	 * @return string|WP_Error Where it is now, relative to this folder
+	 *                         (`2026/12/drums.zip`), or why it is not.
+	 */
+	public function import( string $source, string $name, bool $copy = false ): string|WP_Error {
+		if ( ! is_file( $source ) || ! is_readable( $source ) ) {
+			return new WP_Error( 'storage_import_missing', __( 'The file to store could not be read.', 'sugarcommerce' ) );
+		}
+
+		$name    = sanitize_file_name( Filename::basename( str_replace( '\\', '/', $name ) ) );
+		$refusal = Filename::refusal( $name );
+
+		if ( '' !== $refusal ) {
+			return new WP_Error( 'storage_import_refused', $refusal );
+		}
+
+		$dated = (bool) $this->config['dated'];
+
+		if ( ! $this->create( $dated ) ) {
+			return new WP_Error( 'storage_import_unwritable', __( 'The folder could not be created.', 'sugarcommerce' ) );
+		}
+
+		$directory = $this->path( $dated );
+		$name      = self::free_name( $directory, $name );
+		$target    = $directory . '/' . $name;
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- a move on one disk, atomic; WP_Filesystem's is a copy and a delete.
+		$moved = $copy ? copy( $source, $target ) : ( @rename( $source, $target ) || ( copy( $source, $target ) && self::unlink( $source ) ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a move across disks fails, and is a copy instead.
+
+		if ( ! $moved || ! is_file( $target ) ) {
+			return new WP_Error( 'storage_import_unwritable', __( 'The file could not be written to the folder.', 'sugarcommerce' ) );
+		}
+
+		// What WordPress gives an upload: the directory's permissions,
+		// without execute.
+		$stat = @stat( $directory ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a directory just made is there; no permissions is no chmod.
+
+		if ( is_array( $stat ) ) {
+			chmod( $target, $stat['mode'] & 0000666 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod -- as wp_handle_upload() does.
+		}
+
+		return ( $dated ? $this->period() . '/' : '' ) . $name;
+	}
+
+	/**
+	 * A name nothing in a directory has yet: `drums.zip`, then `drums-1.zip`.
+	 *
+	 * @param string $directory The directory.
+	 * @param string $name      The name wanted.
+	 *
+	 * @return string
+	 */
+	private static function free_name( string $directory, string $name ): string {
+		$extension = Filename::extension( $name );
+		$stem      = '' === $extension ? $name : substr( $name, 0, -( strlen( $extension ) + 1 ) );
+		$candidate = $name;
+
+		for ( $n = 1; file_exists( $directory . '/' . $candidate ); $n++ ) {
+			$candidate = $stem . '-' . $n . ( '' === $extension ? '' : '.' . $extension );
+		}
+
+		return $candidate;
+	}
+
+	/**
+	 * Remove a file that has been copied elsewhere.
+	 *
+	 * @param string $path The file.
+	 *
+	 * @return bool Always true: the copy is what mattered.
+	 */
+	private static function unlink( string $path ): bool {
+		wp_delete_file( $path );
+
+		return true;
 	}
 
 	/**

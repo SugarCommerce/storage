@@ -190,6 +190,43 @@ final readonly class Inspector {
 	}
 
 	/**
+	 * Inspect a file on this disk: its first and last HEAD bytes, read here.
+	 *
+	 * What scan() is given when the bytes are on the server already -- a
+	 * file fetched from an address, or copied from a path -- rather than in
+	 * a bucket that has to be asked for two ranges.
+	 *
+	 * @since 1.3.0
+	 *
+	 * @param string $path     Where the file is.
+	 * @param string $filename What it is called, which is what is judged:
+	 *                         a temporary file's own name says nothing.
+	 *
+	 * @return Inspection Blocked when the file cannot be read: not read is
+	 *                    not inspected.
+	 */
+	public function scan_file( string $path, string $filename ): Inspection {
+		$size   = is_file( $path ) ? (int) filesize( $path ) : -1;
+		$handle = $size >= 0 ? fopen( $path, 'rb' ) : false; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- two ranged reads of a local file.
+
+		if ( false === $handle ) {
+			return Inspection::blocked( __( 'The file could not be read.', 'sugarcommerce' ) );
+		}
+
+		$head = (string) fread( $handle, max( 1, min( $size, self::HEAD ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- as above.
+		$tail = '';
+
+		if ( $size > self::HEAD ) {
+			fseek( $handle, $size - self::HEAD );
+			$tail = (string) fread( $handle, self::HEAD ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- as above.
+		}
+
+		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- as above.
+
+		return $this->scan( $filename, $head, $tail );
+	}
+
+	/**
 	 * Why an executable is refused, in words an uploader can be shown.
 	 *
 	 * @param string $kind A value of EXECUTABLE.
