@@ -314,21 +314,51 @@ final class Folder {
 	 * @return bool
 	 */
 	public function is_protected( bool $force = false ): bool {
-		$key = Runtime::key( 'protected_' . $this->id );
+		return 'refused' === $this->exposure( $force );
+	}
+
+	/**
+	 * Whether the server hands a file in here to anybody who asks.
+	 *
+	 * The other side of is_protected(), and not its opposite: a site that
+	 * could not be asked -- a loopback request refused, a local name PHP
+	 * cannot resolve -- is neither. True only when the bytes came back, so
+	 * a warning drawn from it is never a false alarm.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param bool $force Ask again rather than using the cached answer.
+	 *
+	 * @return bool
+	 */
+	public function is_public( bool $force = false ): bool {
+		return 'public' === $this->exposure( $force );
+	}
+
+	/**
+	 * What the site did when asked for a file in here, cached for an hour.
+	 *
+	 * @param bool $force Ask again rather than using the cached answer.
+	 *
+	 * @return string `refused`, `public` or `unknown`.
+	 */
+	private function exposure( bool $force ): string {
+		$key = Runtime::key( 'exposure_' . $this->id );
 
 		if ( ! $force ) {
 			$cached = get_transient( $key );
 
-			if ( false !== $cached ) {
-				return '1' === $cached;
+			if ( in_array( $cached, [ 'refused', 'public', 'unknown' ], true ) ) {
+				return $cached;
 			}
 		}
 
-		$protected = Guard::verify( $this );
+		$found  = Guard::probe( $this );
+		$answer = null === $found ? 'unknown' : ( $found ? 'public' : 'refused' );
 
-		set_transient( $key, $protected ? '1' : '0', HOUR_IN_SECONDS );
+		set_transient( $key, $answer, HOUR_IN_SECONDS );
 
-		return $protected;
+		return $answer;
 	}
 
 	/**

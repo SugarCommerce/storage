@@ -177,8 +177,25 @@ final class Guard {
 	 * @return bool
 	 */
 	public static function verify( Folder $folder ): bool {
+		return false === self::probe( $folder );
+	}
+
+	/**
+	 * Ask the site for a file in a folder, as anybody would.
+	 *
+	 * Three answers, because "could not ask" is not "refused": a local
+	 * site whose own name does not resolve from PHP, a loopback request a
+	 * host blocks. Something telling a shop owner their files are public
+	 * says so only on the bytes coming back.
+	 *
+	 * @param Folder $folder The folder.
+	 *
+	 * @return bool|null True when the file was handed over, false when it
+	 *                   was refused, null when nothing could be asked.
+	 */
+	public static function probe( Folder $folder ): ?bool {
 		if ( ! $folder->create() ) {
-			return false;
+			return null;
 		}
 
 		$name   = 'protection-test-' . wp_generate_password( 12, false ) . '.txt';
@@ -186,10 +203,10 @@ final class Guard {
 		$path   = trailingslashit( $folder->path() ) . $name;
 
 		if ( ! self::write( $path, $secret ) ) {
-			// Nothing could be written, so nothing can be concluded. Said as
-			// "not protected" because that is the answer that makes somebody
-			// look, and the other one makes them stop.
-			return false;
+			// Nothing could be written, so nothing can be concluded.
+			// verify() says it as "not protected", because that is the
+			// answer that makes somebody look.
+			return null;
 		}
 
 		$response = wp_remote_get(
@@ -207,13 +224,13 @@ final class Guard {
 			// The request failed rather than the file being refused, which
 			// is not an answer either way. Local sites with no resolvable
 			// hostname land here constantly.
-			return false;
+			return null;
 		}
 
 		// The bytes coming back is the only thing that means "not protected".
 		// A 403, a 404, a redirect to a login page and a WAF's block page are
 		// all the folder doing its job.
-		return trim( (string) wp_remote_retrieve_body( $response ) ) !== $secret;
+		return trim( (string) wp_remote_retrieve_body( $response ) ) === $secret;
 	}
 
 	/**

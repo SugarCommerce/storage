@@ -110,7 +110,9 @@ $stored = Folders::get( 'downloads' )->import( $path, 'kit.zip', copy: true ); /
 ```
 
 `Folders::is_protected( 'downloads' )` asks the site over HTTP and caches the
-answer for an hour. `Folders::server_rules( 'downloads' )` is the nginx text
+answer for an hour. `Folders::get( 'downloads' )->is_public()` is the other
+side: true only when the file actually came back, never for a site that
+could not be asked, so a warning drawn from it is never a false alarm. `Folders::server_rules( 'downloads' )` is the nginx text
 for whoever administers the server, since nginx has no per-directory file.
 `Delivery::send( $path, $options )` sends a file this code already chose,
 with no containment check — use it only for a path that did not come from a

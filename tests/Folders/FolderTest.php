@@ -384,6 +384,37 @@ final class FolderTest extends TestCase {
 	}
 
 	/**
+	 * Public only on the bytes coming back: a request that could not be
+	 * made is neither public nor protected.
+	 */
+	public function test_public_means_the_bytes_came_back(): void {
+		$folder = $this->folder();
+
+		$folder->protect();
+
+		FakeHttp::respond_with(
+			static fn( string $url ): array => FakeHttp::response(
+				200,
+				(string) file_get_contents( str_replace( 'https://example.test/wp-content/uploads', $GLOBALS['wp_test_uploads'], $url ) )
+			)
+		);
+
+		$this->assertTrue( $folder->is_public( true ) );
+		$this->assertFalse( $folder->is_protected() );
+
+		FakeHttp::respond_with( null );
+		FakeHttp::queue( 403, 'Forbidden' );
+
+		$this->assertFalse( $folder->is_public( true ) );
+		$this->assertTrue( $folder->is_protected() );
+
+		FakeHttp::respond_with( static fn(): \WP_Error => new \WP_Error( 'http_request_failed', 'Could not resolve host' ) );
+
+		$this->assertFalse( $folder->is_public( true ) );
+		$this->assertFalse( $folder->is_protected() );
+	}
+
+	/**
 	 * The test file does not stay behind.
 	 */
 	public function test_the_test_file_is_removed(): void {
