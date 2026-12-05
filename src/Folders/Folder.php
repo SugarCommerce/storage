@@ -365,13 +365,18 @@ final class Folder {
 	 * The server configuration this folder needs, for a server that cannot
 	 * be configured from PHP.
 	 *
+	 * @param bool $internal With the internal location X-Accel-Redirect
+	 *                       needs; without it for rules that are one of
+	 *                       several folders'.
+	 *
 	 * @return string
 	 */
-	public function rules_for_server(): string {
+	public function rules_for_server( bool $internal = true ): string {
 		return Rules::nginx(
 			$this->path(),
 			(string) wp_parse_url( $this->url(), PHP_URL_PATH ),
-			(array) $this->config['public_extensions']
+			(array) $this->config['public_extensions'],
+			$internal
 		);
 	}
 

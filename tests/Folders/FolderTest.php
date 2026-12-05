@@ -384,6 +384,20 @@ final class FolderTest extends TestCase {
 	}
 
 	/**
+	 * Rules for one of several folders leave out the internal location: a
+	 * server has one, and two would stop nginx starting.
+	 */
+	public function test_rules_without_the_internal_location(): void {
+		$folder = $this->folder();
+		$rules  = $folder->rules_for_server( false );
+
+		$this->assertStringContainsString( 'deny all;', $rules );
+		$this->assertStringNotContainsString( 'internal;', $rules );
+		$this->assertStringNotContainsString( Rules::internal_location(), $rules );
+		$this->assertStringContainsString( 'internal;', $folder->rules_for_server() );
+	}
+
+	/**
 	 * Public only on the bytes coming back: a request that could not be
 	 * made is neither public nor protected.
 	 */

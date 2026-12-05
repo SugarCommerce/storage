@@ -125,10 +125,14 @@ final class Rules {
 	 * @param string   $path       The folder, on disk.
 	 * @param string   $url_path   The folder, as a URL path.
 	 * @param string[] $extensions Extensions that stay public.
+	 * @param bool     $internal   With the internal location X-Accel-Redirect
+	 *                             needs. One server has one such location, so
+	 *                             rules for several folders are asked for
+	 *                             without it.
 	 *
 	 * @return string
 	 */
-	public static function nginx( string $path, string $url_path, array $extensions = [] ): string {
+	public static function nginx( string $path, string $url_path, array $extensions = [], bool $internal = true ): string {
 		$extensions = self::safe_extensions( $extensions );
 
 		$rules  = sprintf( "location ^~ %s {\n", '/' . trim( $url_path, '/' ) . '/' );
@@ -140,7 +144,13 @@ final class Rules {
 			$rules .= "\t}\n";
 		}
 
-		$rules .= "}\n\n";
+		$rules .= "}\n";
+
+		if ( ! $internal ) {
+			return $rules;
+		}
+
+		$rules .= "\n";
 
 		// The internal location X-Accel-Redirect needs. Without it, telling
 		// nginx to serve a file that way produces a 404 and nothing says why.
