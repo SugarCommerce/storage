@@ -66,6 +66,18 @@ final class Guard {
 			);
 		}
 
+		// A folder inside another is covered by that one's .htaccess, so
+		// it is guarded first and this one is given only its index files.
+		$parent = $folder->parent();
+
+		if ( null !== $parent ) {
+			$guarded = self::apply( $parent, $force );
+
+			if ( true !== $guarded ) {
+				return $guarded;
+			}
+		}
+
 		$path = trailingslashit( $folder->path() );
 
 		foreach ( self::INDEXES as $name => $contents ) {
@@ -79,6 +91,10 @@ final class Guard {
 					)
 				);
 			}
+		}
+
+		if ( null !== $parent ) {
+			return true;
 		}
 
 		$htaccess = $path . '.htaccess';
@@ -160,9 +176,13 @@ final class Guard {
 	 * @return bool
 	 */
 	public static function present( Folder $folder ): bool {
-		$path = trailingslashit( $folder->path() );
+		$path   = trailingslashit( $folder->path() );
+		$parent = $folder->parent();
 
-		return file_exists( $path . '.htaccess' ) && file_exists( $path . 'index.php' );
+		// Inside another folder, the .htaccess that counts is that one's.
+		$htaccess = null !== $parent ? self::present( $parent ) : file_exists( $path . '.htaccess' );
+
+		return $htaccess && file_exists( $path . 'index.php' );
 	}
 
 	/**

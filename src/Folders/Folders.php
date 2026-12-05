@@ -46,8 +46,11 @@ final class Folders {
 	/**
 	 * Register a folder.
 	 *
-	 * @param string               $id     Its identifier, which is its directory name.
-	 * @param array<string, mixed> $config Its configuration.
+	 * @param string               $id     Its identifier: its directory name too,
+	 *                                     unless `path` gives one.
+	 * @param array<string, mixed> $config Its configuration: `path` for where
+	 *                                     it is under uploads, `within` for
+	 *                                     the folder whose guard covers it.
 	 *
 	 * @return Folder|null Null when the identifier is not one.
 	 */

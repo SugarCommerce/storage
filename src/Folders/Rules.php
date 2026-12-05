@@ -122,7 +122,11 @@ final class Rules {
 	 * it exists: a plugin that writes an .htaccess and reports success has
 	 * told an nginx site it is protected when it is not.
 	 *
-	 * @param string   $path       The folder, on disk.
+	 * @param string   $uploads    The uploads directory, on disk: what an
+	 *                             X-Accel-Redirect path is relative to
+	 *                             (Delivery sends the whole path below
+	 *                             uploads), so the internal location is an
+	 *                             alias of it, not of the folder.
 	 * @param string   $url_path   The folder, as a URL path.
 	 * @param string[] $extensions Extensions that stay public.
 	 * @param bool     $internal   With the internal location X-Accel-Redirect
@@ -132,7 +136,7 @@ final class Rules {
 	 *
 	 * @return string
 	 */
-	public static function nginx( string $path, string $url_path, array $extensions = [], bool $internal = true ): string {
+	public static function nginx( string $uploads, string $url_path, array $extensions = [], bool $internal = true ): string {
 		$extensions = self::safe_extensions( $extensions );
 
 		$rules  = sprintf( "location ^~ %s {\n", '/' . trim( $url_path, '/' ) . '/' );
@@ -157,7 +161,7 @@ final class Rules {
 		$rules .= sprintf( "# Needed only if X-Accel-Redirect delivery is turned on.\n" );
 		$rules .= sprintf( "location %s {\n", self::internal_location() );
 		$rules .= "\tinternal;\n";
-		$rules .= sprintf( "\talias %s;\n", untrailingslashit( $path ) );
+		$rules .= sprintf( "\talias %s/;\n", untrailingslashit( $uploads ) );
 		$rules .= "}\n";
 
 		return $rules;

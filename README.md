@@ -109,6 +109,24 @@ $stored = Folders::get( 'downloads' )->import( $temp, 'Drum Kit.zip' );        /
 $stored = Folders::get( 'downloads' )->import( $path, 'kit.zip', copy: true ); // the source stays
 ```
 
+A plugin with several private folders keeps them under one root, guarded
+once. The root has the `.htaccess` and the one nginx location; a folder
+registered `within` it gets index files of its own, has the root guarded
+before it is used, and hands back the root's rules, so a site's nginx
+configuration has one block for all of them:
+
+```php
+Folders::register( 'shop_private', [ 'path' => 'shop/private', 'dated' => false ] );
+Folders::register( 'shop_files', [ 'path' => 'shop/private/files', 'within' => 'shop_private' ] );
+Folders::register( 'shop_logs', [ 'path' => 'shop/private/logs', 'within' => 'shop_private', 'dated' => false ] );
+
+Folders::server_rules( 'shop_logs' ); // location ^~ /wp-content/uploads/shop/private/ { deny all; } …
+```
+
+`path` is reduced to directory names (each through `sanitize_key()`), so it
+cannot lead out of uploads; without it the folder is its identifier,
+directly under uploads.
+
 `Folders::is_protected( 'downloads' )` asks the site over HTTP and caches the
 answer for an hour. `Folders::get( 'downloads' )->is_public()` is the other
 side: true only when the file actually came back, never for a site that

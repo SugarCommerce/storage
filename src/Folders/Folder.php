@@ -37,11 +37,18 @@ use WP_Error;
 final class Folder {
 
 	/**
-	 * Its identifier, which is also its directory name.
+	 * Its identifier: its directory name too, unless `path` says otherwise.
 	 *
 	 * @var string
 	 */
 	private string $id;
+
+	/**
+	 * Where it is under uploads, without slashes at either end.
+	 *
+	 * @var string
+	 */
+	private string $relative;
 
 	/**
 	 * Its configuration.
@@ -75,9 +82,23 @@ final class Folder {
 
 				// Post types whose uploads land here.
 				'upload_for'        => [],
+
+				// Where it is under uploads: `shop/private/files`. Empty
+				// for a directory named after its identifier, directly
+				// under uploads.
+				'path'              => '',
+
+				// The identifier of a registered folder this one is
+				// inside, whose guard covers it: it is given index files
+				// of its own, and that folder's .htaccess and nginx rule
+				// do the refusing, once for all of them.
+				'within'            => '',
 			],
 			$config
 		);
+
+		$relative       = Path::directories( (string) $this->config['path'] );
+		$this->relative = '' !== $relative ? $relative : $this->id;
 	}
 
 	/**
@@ -87,6 +108,31 @@ final class Folder {
 	 */
 	public function id(): string {
 		return $this->id;
+	}
+
+	/**
+	 * Where it is under uploads: `downloads`, or `shop/private/files`.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @return string
+	 */
+	public function relative(): string {
+		return $this->relative;
+	}
+
+	/**
+	 * The registered folder whose guard covers this one, if it is inside one.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @return Folder|null
+	 */
+	public function parent(): ?Folder {
+		$within = (string) $this->config['within'];
+		$parent = '' !== $within ? Folders::get( $within ) : null;
+
+		return $parent instanceof self && $parent !== $this ? $parent : null;
 	}
 
 	/**
@@ -110,7 +156,7 @@ final class Folder {
 	 */
 	public function path( bool $dated = false ): string {
 		$uploads = wp_upload_dir();
-		$path    = trailingslashit( (string) $uploads['basedir'] ) . $this->id;
+		$path    = trailingslashit( (string) $uploads['basedir'] ) . $this->relative;
 
 		return $dated ? $path . '/' . $this->period() : $path;
 	}
@@ -127,7 +173,7 @@ final class Folder {
 	 */
 	public function url( bool $dated = false ): string {
 		$uploads = wp_upload_dir();
-		$url     = trailingslashit( (string) $uploads['baseurl'] ) . $this->id;
+		$url     = trailingslashit( (string) $uploads['baseurl'] ) . $this->relative;
 
 		return $dated ? $url . '/' . $this->period() : $url;
 	}
@@ -365,6 +411,9 @@ final class Folder {
 	 * The server configuration this folder needs, for a server that cannot
 	 * be configured from PHP.
 	 *
+	 * A folder inside another one has that folder's rules: one location
+	 * refuses them all.
+	 *
 	 * @param bool $internal With the internal location X-Accel-Redirect
 	 *                       needs; without it for rules that are one of
 	 *                       several folders'.
@@ -372,8 +421,14 @@ final class Folder {
 	 * @return string
 	 */
 	public function rules_for_server( bool $internal = true ): string {
+		$parent = $this->parent();
+
+		if ( null !== $parent ) {
+			return $parent->rules_for_server( $internal );
+		}
+
 		return Rules::nginx(
-			$this->path(),
+			(string) wp_upload_dir()['basedir'],
 			(string) wp_parse_url( $this->url(), PHP_URL_PATH ),
 			(array) $this->config['public_extensions'],
 			$internal
@@ -392,7 +447,7 @@ final class Folder {
 			return $uploads;
 		}
 
-		$subdir = '/' . $this->id . ( (bool) $this->config['dated'] ? '/' . $this->period() : '' );
+		$subdir = '/' . $this->relative . ( (bool) $this->config['dated'] ? '/' . $this->period() : '' );
 
 		$uploads['subdir'] = $subdir;
 		$uploads['path']   = (string) $uploads['basedir'] . $subdir;

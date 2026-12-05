@@ -127,6 +127,28 @@ final class Path {
 	}
 
 	/**
+	 * A relative path reduced to directory names.
+	 *
+	 * Each segment goes through sanitize_key(), so `../..`, a backslash or
+	 * a null byte leave nothing behind rather than a way out of where the
+	 * path is put.
+	 *
+	 *     Path::directories( '/shop//private/' ); // 'shop/private'
+	 *     Path::directories( '../../etc' );       // 'etc'
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string $path The path.
+	 *
+	 * @return string
+	 */
+	public static function directories( string $path ): string {
+		$segments = array_map( 'sanitize_key', explode( '/', str_replace( '\\', '/', $path ) ) );
+
+		return implode( '/', array_filter( $segments, static fn( string $segment ): bool => '' !== $segment ) );
+	}
+
+	/**
 	 * Whether a path names a place rather than a way to get there.
 	 *
 	 * @param string $path The path.
