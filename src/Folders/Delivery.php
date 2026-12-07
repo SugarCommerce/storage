@@ -407,7 +407,7 @@ final class Delivery {
 				break;
 			}
 
-			$buffer = fread( $handle, (int) min( self::CHUNK, $remaining ) );
+			$buffer = fread( $handle, (int) min( self::CHUNK, $remaining ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- As fopen() above.
 
 			if ( false === $buffer || '' === $buffer ) {
 				break;
@@ -420,6 +420,6 @@ final class Delivery {
 			flush();
 		}
 
-		fclose( $handle );
+		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- As fopen() above.
 	}
 }

@@ -259,8 +259,8 @@ final class Folder {
 		$name      = self::free_name( $directory, $name );
 		$target    = $directory . '/' . $name;
 
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- a move on one disk, atomic; WP_Filesystem's is a copy and a delete.
-		$moved = $copy ? copy( $source, $target ) : ( @rename( $source, $target ) || ( copy( $source, $target ) && self::unlink( $source ) ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a move across disks fails, and is a copy instead.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged -- a move on one disk, atomic (WP_Filesystem's is a copy and a delete); a move across disks fails, and is a copy instead.
+		$moved = $copy ? copy( $source, $target ) : ( @rename( $source, $target ) || ( copy( $source, $target ) && self::unlink( $source ) ) );
 
 		if ( ! $moved || ! is_file( $target ) ) {
 			return new WP_Error( 'storage_import_unwritable', __( 'The file could not be written to the folder.', 'sugarcommerce' ) );
