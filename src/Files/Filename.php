@@ -21,6 +21,8 @@ namespace SugarCommerce\Storage\Files;
  * letting it change type, refusing a name that hides its real extension, and
  * shortening or transliterating a name for a header without losing the part
  * that says what the file is.
+ *
+ * @since 1.0.0
  */
 final class Filename {
 
@@ -133,6 +135,7 @@ final class Filename {
 	 * @param string $path A filename, an object key or a path.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function basename( string $path ): string {
 		return wp_basename( $path );
@@ -150,6 +153,7 @@ final class Filename {
 	 * @param string $filename The name, a path or a URL.
 	 *
 	 * @return string '' when there is none worth keeping.
+	 * @since 1.0.0
 	 */
 	public static function extension( string $filename ): string {
 		$filename = (string) strtok( $filename, '?' );
@@ -169,6 +173,7 @@ final class Filename {
 	 * @param string $filename The name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function stem( string $filename ): string {
 		return (string) pathinfo( self::basename( $filename ), PATHINFO_FILENAME );
@@ -184,6 +189,7 @@ final class Filename {
 	 *                          takes the extension off.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function with_extension( string $filename, string $extension ): string {
 		$extension = ltrim( trim( $extension ), '.' );
@@ -212,6 +218,7 @@ final class Filename {
 	 * @param bool   $lower    Whether to lower-case the result.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function rename( string $name, string $original, bool $lower = false ): string {
 		$extension = strtolower( (string) pathinfo( $original, PATHINFO_EXTENSION ) );
@@ -258,6 +265,7 @@ final class Filename {
 	 *                        included. 255 is what file systems allow.
 	 *
 	 * @return string '' when nothing is left with a letter or digit in it.
+	 * @since 1.0.0
 	 */
 	public static function relabel( string $current, string $typed, int $max = 255 ): string {
 		$extension = pathinfo( $current, PATHINFO_EXTENSION );
@@ -297,6 +305,7 @@ final class Filename {
 	 * @param string $filename The name as typed.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function problem( string $filename ): string {
 		if ( '' === trim( $filename ) ) {
@@ -351,6 +360,7 @@ final class Filename {
 	 * @param string[] $banned   Extensions refused anywhere in the name, in any case.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function refusal( string $filename, array $banned = self::EXECUTABLE ): string {
 		$filename = trim( (string) preg_replace( '/[\x00-\x1f\x7f]/u', '', $filename ) );
@@ -396,6 +406,7 @@ final class Filename {
 	 * @param int    $bytes    The budget.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function clamp( string $filename, int $bytes ): string {
 		if ( strlen( $filename ) <= $bytes ) {
@@ -429,6 +440,7 @@ final class Filename {
 	 * @param string $filename A UTF-8 filename.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function to_ascii( string $filename ): string {
 		$ascii = self::transliterate( $filename );
@@ -453,6 +465,7 @@ final class Filename {
 	 * @param string $name UTF-8 string.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function transliterate( string $name ): string {
 		// Building a Transliterator costs roughly ten times as much as the

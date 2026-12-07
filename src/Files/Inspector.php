@@ -33,6 +33,8 @@ use SugarCommerce\Storage\Models\Inspection;
  *     also how a legitimate application ships. Flagged, for the same reason.
  *   - **Words in the name** that the caller wants a person to see. Policy,
  *     so it is the caller's list; empty by default.
+ *
+ * @since 1.0.0
  */
 final readonly class Inspector {
 
@@ -133,6 +135,7 @@ final readonly class Inspector {
 	 * @param array<string> $banned  Extensions an archive must not contain.
 	 * @param array<string> $suspect Phrases in a filename worth a person's
 	 *                               look, matched case-insensitively.
+	 * @since 1.0.0
 	 */
 	public function __construct(
 		private array $banned = Filename::EXECUTABLE,
@@ -232,6 +235,7 @@ final readonly class Inspector {
 	 * @param string $kind A value of EXECUTABLE.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function executable( string $kind ): string {
 		return match ( $kind ) {
@@ -250,6 +254,7 @@ final readonly class Inspector {
 	 * @param string $head      First bytes.
 	 *
 	 * @return string The reason, or ''.
+	 * @since 1.0.0
 	 */
 	private static function mismatch( string $extension, string $head ): string {
 		$expected = self::EXPECTED[ $extension ] ?? array();
@@ -290,6 +295,7 @@ final readonly class Inspector {
 	 * @param string $head First bytes.
 	 *
 	 * @return string The reason, or ''.
+	 * @since 1.0.0
 	 */
 	private static function markup( string $head ): string {
 		$start = strtolower( ltrim( substr( $head, str_starts_with( $head, "\xef\xbb\xbf" ) ? 3 : 0, 1024 ), " \t\n\r\x0c" ) );
@@ -326,6 +332,7 @@ final readonly class Inspector {
 	 * @param string $tail      Last bytes, or ''.
 	 *
 	 * @return string The reason, or ''.
+	 * @since 1.0.0
 	 */
 	private function inside_archive( string $extension, string $head, string $tail ): string {
 		$zip = 'zip' === $extension
@@ -359,6 +366,7 @@ final readonly class Inspector {
 	 * @param string $name As the archive carries it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function quote( string $name ): string {
 		$name = mb_scrub( $name, 'UTF-8' );

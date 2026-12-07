@@ -30,6 +30,8 @@ use SugarCommerce\Storage\Utils\Runtime;
  * So core answers first, and the table below holds only what core has no
  * answer for — the twenty-one a store actually sells that WordPress will not
  * let you upload: ebooks, fonts, installers, design files.
+ *
+ * @since 1.0.0
  */
 final class Mime {
 
@@ -191,6 +193,7 @@ final class Mime {
 	 * @param string $filename The name or path.
 	 *
 	 * @return string Always something; `application/octet-stream` when nothing is known.
+	 * @since 1.0.0
 	 */
 	public static function of( string $filename ): string {
 		$extension = Filename::extension( $filename );
@@ -218,6 +221,7 @@ final class Mime {
 	 * @param string $type The MIME type.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	public static function extension_for( string $type ): ?string {
 		$type = strtolower( trim( $type ) );
@@ -251,6 +255,7 @@ final class Mime {
 	 * @param string $type The MIME type.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function must_download( string $type ): bool {
 		$type = self::essence( $type );
@@ -278,6 +283,7 @@ final class Mime {
 	 * @param string $type The MIME type.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_dangerous_inline( string $type ): bool {
 		$type = self::essence( $type );
@@ -296,6 +302,7 @@ final class Mime {
 	 * @param string $type The MIME type, as given.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function essence( string $type ): string {
 		return strtolower( trim( explode( ';', $type, 2 )[0] ) );
@@ -307,6 +314,7 @@ final class Mime {
 	 * @param string $type The MIME type.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_media( string $type ): bool {
 		$type = strtolower( trim( $type ) );
@@ -324,6 +332,7 @@ final class Mime {
 	 * Every type this library can name, core's and its own.
 	 *
 	 * @return array<string, string> Extension to type.
+	 * @since 1.0.0
 	 */
 	public static function all(): array {
 		$types = [];
@@ -342,6 +351,7 @@ final class Mime {
 	 * The types core has no answer for.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public static function extras(): array {
 		return self::EXTRA;
@@ -359,6 +369,7 @@ final class Mime {
 	 * @param string $file A filename, a key or a MIME type.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function category( string $file ): string {
 		$type = str_contains( $file, '/' ) && ! str_contains( $file, '.' ) ? strtolower( trim( $file ) ) : self::of( $file );
@@ -392,6 +403,7 @@ final class Mime {
 	 * @param string|null $context Optional context, such as a plugin's id.
 	 *
 	 * @return array<string, string> Extensions (`jpg|jpeg|jpe`) to type.
+	 * @since 1.0.0
 	 */
 	public static function allowed_types( ?string $context = null ): array {
 		$types = (array) apply_filters( Runtime::hook( 'allowed_mime_types' ), get_allowed_mime_types(), $context );
@@ -409,6 +421,7 @@ final class Mime {
 	 * @param string|null $context Optional context.
 	 *
 	 * @return string[] Lower-cased, each once.
+	 * @since 1.0.0
 	 */
 	public static function allowed_extensions( ?string $context = null ): array {
 		$extensions = [];
@@ -429,6 +442,7 @@ final class Mime {
 	 * @param string|null $context  Optional context.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_allowed( string $filename, ?string $context = null ): bool {
 		$extension = Filename::extension( $filename );

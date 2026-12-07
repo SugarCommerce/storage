@@ -21,6 +21,8 @@ namespace SugarCommerce\Storage\Models;
  *
  * Three outcomes, because there are three things a host does next: store it,
  * store it and have a person look, or refuse it and remove the bytes.
+ *
+ * @since 1.0.0
  */
 final readonly class Inspection {
 
@@ -31,6 +33,7 @@ final readonly class Inspection {
 	 * @param string $state  ok | flagged | blocked
 	 * @param string $reason What was found, in a sentence an operator can act
 	 *                       on and an uploader can be told.
+	 * @since 1.0.0
 	 */
 	private function __construct(
 		public string $state,

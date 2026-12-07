@@ -37,6 +37,8 @@ use SugarCommerce\Storage\Utils\Runtime;
  * than in the caller because the caller is a download endpoint that has
  * already done the hard part — working out whether this person may have the
  * file — and should not also have to know where it is kept.
+ *
+ * @since 1.0.0
  */
 final class Delivery {
 
@@ -60,6 +62,7 @@ final class Delivery {
 	 * @param array<string, mixed> $options filename, mime_type, force_download, ranges.
 	 *
 	 * @return never
+	 * @since 1.0.0
 	 */
 	public static function send( string $path, array $options = [] ): never {
 		/**
@@ -166,6 +169,7 @@ final class Delivery {
 	 * @param string $path The file.
 	 *
 	 * @return bool Whether the server took it.
+	 * @since 1.0.0
 	 */
 	private static function via_server( string $path ): bool {
 		if ( ! self::server_sends_files() ) {
@@ -205,6 +209,7 @@ final class Delivery {
 	 * otherwise.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function server_sends_files(): bool {
 		// Before Apache: core counts LiteSpeed as Apache, but LiteSpeed
@@ -240,6 +245,7 @@ final class Delivery {
 	 * SERVER_SOFTWARE, and Flywheel's nginx calls itself "Flywheel/…".
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_nginx(): bool {
 		$software = self::software();
@@ -251,6 +257,7 @@ final class Delivery {
 	 * The web server's name, lower-cased.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function software(): string {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared against fixed names, never output.
@@ -265,6 +272,7 @@ final class Delivery {
 	 * @param bool   $download Whether to save it rather than show it.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function headers( string $filename, string $type, bool $download ): void {
 		nocache_headers();
@@ -299,6 +307,7 @@ final class Delivery {
 	 * @return array{0:int,1:int}|null|false The range, null for the whole
 	 *                                       file, false for one that cannot
 	 *                                       be satisfied.
+	 * @since 1.0.0
 	 */
 	private static function range( int $size ): array|null|false {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- matched against a pattern on the next line, which is stricter than any sanitizer.
@@ -338,6 +347,7 @@ final class Delivery {
 	 * Get out of the way of a large response.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function prepare(): void {
 		// Anything already buffered would be written before the file and
@@ -370,6 +380,7 @@ final class Delivery {
 	 * @param int    $end   Last byte.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function read( string $path, int $start, int $end ): void {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- a file written to the connection a megabyte at a time; WP_Filesystem's only read is the whole file into memory, which for a download is the bug this avoids.

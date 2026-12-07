@@ -15,8 +15,6 @@ namespace SugarCommerce\Storage\Traits\ZipStream;
 use SugarCommerce\Storage\Models\ZipEntry;
 
 /**
- * Trait Records
- *
  * The ZIP format's own records: local headers, descriptors, the central directory and its end.
  *
  * Byte for byte as APPNOTE says, with the ZIP64 forms past 4 GiB or 65,535
@@ -39,6 +37,7 @@ trait Records {
 	 * @param bool   $zip64 Whether to reserve 64-bit fields.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function local_header( string $name, int $time, bool $zip64 ): string {
 		$extra = $zip64
@@ -67,6 +66,7 @@ trait Records {
 	 * @param bool $zip64 Whether the fields are 64-bit.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function descriptor( int $crc, int $size, bool $zip64 ): string {
 		return pack( 'V', 0x08074b50 )
@@ -80,6 +80,7 @@ trait Records {
 	 * @param ZipEntry $entry The written member.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function central( ZipEntry $entry ): string {
 		$big   = $entry->size >= self::LIMIT || $entry->offset >= self::LIMIT;
@@ -132,6 +133,7 @@ trait Records {
 	 * @param int $size  How long it is.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function directory_end( int $start, int $size ): string {
 		$count = count( $this->entries );
@@ -176,6 +178,7 @@ trait Records {
 	 * @param int $time Unix timestamp.
 	 *
 	 * @return string Four bytes: time then date.
+	 * @since 1.0.0
 	 */
 	private static function dos_time( int $time ): string {
 		$parts = getdate( min( max( $time, 315532800 ), self::LATEST ) ); // 1980-01-01, the epoch of the format.

@@ -23,6 +23,8 @@ use WP_Error;
  * nginx has no per-directory configuration and ignores the file entirely. So
  * this writes a file it knows the contents of, asks the site's own front end
  * for it, and believes the answer.
+ *
+ * @since 1.0.0
  */
 final class Guard {
 
@@ -53,6 +55,7 @@ final class Guard {
 	 * @param bool   $force  Rewrite even if the file looks current.
 	 *
 	 * @return bool|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function apply( Folder $folder, bool $force = false ): bool|WP_Error {
 		if ( ! $folder->create() ) {
@@ -126,6 +129,7 @@ final class Guard {
 	 * @param bool   $force Rewrite regardless, unless it is somebody else's.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function needs_writing( string $path, string $rules, bool $force ): bool {
 		if ( ! file_exists( $path ) ) {
@@ -150,6 +154,7 @@ final class Guard {
 	 * @param Folder $folder The folder.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function remove( Folder $folder ): bool {
 		$path     = trailingslashit( $folder->path() );
@@ -174,6 +179,7 @@ final class Guard {
 	 * @param Folder $folder The folder.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function present( Folder $folder ): bool {
 		$path   = trailingslashit( $folder->path() );
@@ -195,6 +201,7 @@ final class Guard {
 	 * @param Folder $folder The folder.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function verify( Folder $folder ): bool {
 		return false === self::probe( $folder );
@@ -212,6 +219,7 @@ final class Guard {
 	 *
 	 * @return bool|null True when the file was handed over, false when it
 	 *                   was refused, null when nothing could be asked.
+	 * @since 1.0.0
 	 */
 	public static function probe( Folder $folder ): ?bool {
 		if ( ! $folder->create() ) {
@@ -260,6 +268,7 @@ final class Guard {
 	 * @param string $contents What.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function write( string $path, string $contents ): bool {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- WP_Filesystem needs credentials, and this runs from admin_init where there is nobody to ask for them; the paths are the library's own and the contents are generated.

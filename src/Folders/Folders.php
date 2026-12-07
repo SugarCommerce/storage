@@ -26,6 +26,8 @@ namespace SugarCommerce\Storage\Folders;
  *     ] );
  *
  *     Folders::deliver( 'downloads', $order->file_path, [ 'filename' => $name ] );
+ *
+ * @since 1.0.0
  */
 final class Folders {
 
@@ -53,6 +55,7 @@ final class Folders {
 	 *                                     the folder whose guard covers it.
 	 *
 	 * @return Folder|null Null when the identifier is not one.
+	 * @since 1.0.0
 	 */
 	public static function register( string $id, array $config = [] ): ?Folder {
 		$folder = new Folder( $id, $config );
@@ -76,6 +79,7 @@ final class Folders {
 	 * Attach the hooks every folder shares, once.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function hook(): void {
 		if ( self::$hooked ) {
@@ -91,6 +95,7 @@ final class Folders {
 	 * Write the guard files for every folder that asked.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function protect_all(): void {
 		foreach ( self::$folders as $folder ) {
@@ -106,6 +111,7 @@ final class Folders {
 	 * @param string $id Its identifier.
 	 *
 	 * @return Folder|null
+	 * @since 1.0.0
 	 */
 	public static function get( string $id ): ?Folder {
 		return self::$folders[ sanitize_key( $id ) ] ?? null;
@@ -115,6 +121,7 @@ final class Folders {
 	 * Every registered folder.
 	 *
 	 * @return array<string, Folder>
+	 * @since 1.0.0
 	 */
 	public static function all(): array {
 		return self::$folders;
@@ -126,6 +133,7 @@ final class Folders {
 	 * @param string $id Its identifier, or empty for all.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function forget( string $id = '' ): void {
 		if ( '' === $id ) {
@@ -152,6 +160,7 @@ final class Folders {
 	 * @param array<string, mixed> $options  filename, mime_type, force_download, ranges.
 	 *
 	 * @return false
+	 * @since 1.0.0
 	 */
 	public static function deliver( string $id, string $relative, array $options = [] ): bool {
 		$path = self::get( $id )?->file( $relative );
@@ -174,6 +183,7 @@ final class Folders {
 	 * @param bool   $force Ask again rather than using the cached answer.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_protected( string $id, bool $force = false ): bool {
 		return (bool) self::get( $id )?->is_protected( $force );
@@ -188,6 +198,7 @@ final class Folders {
 	 * @param string $id The folder's identifier.
 	 *
 	 * @return string '' for a folder that is not registered.
+	 * @since 1.0.0
 	 */
 	public static function server_rules( string $id ): string {
 		return self::get( $id )?->rules_for_server() ?? '';

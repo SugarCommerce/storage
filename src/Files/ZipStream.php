@@ -426,6 +426,7 @@ final class ZipStream {
 	 * @param string $bytes Raw bytes.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function emit( string $bytes ): void {
 		$this->offset += strlen( $bytes );
@@ -447,6 +448,7 @@ final class ZipStream {
 	 * @param string $name Cleaned name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function unused( string $name ): string {
 		$slash     = strrpos( $name, '/' );
@@ -489,6 +491,7 @@ final class ZipStream {
 	 * @param string $name Submitted name.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function clean( string $name ): string {
 		$name = (string) preg_replace( '/[\x00-\x1F\x7F]|[\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', mb_scrub( $name, 'UTF-8' ) );

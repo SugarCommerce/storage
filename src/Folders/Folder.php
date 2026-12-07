@@ -33,6 +33,8 @@ use WP_Error;
  * because somebody stops looking. `rules_for_server()` hands back the text to
  * paste in, and `is_protected()` asks the site over HTTP rather than checking
  * that a file exists.
+ *
+ * @since 1.0.0
  */
 final class Folder {
 
@@ -58,10 +60,12 @@ final class Folder {
 	private array $config;
 
 	/**
-	 * Construct.
+	 * A folder under uploads, with its configuration filled in from the
+	 * defaults.
 	 *
 	 * @param string               $id     Its identifier.
 	 * @param array<string, mixed> $config Its configuration.
+	 * @since 1.0.0
 	 */
 	public function __construct( string $id, array $config = [] ) {
 		// sanitize_key(), so a folder called '../../..' is a folder called
@@ -105,6 +109,7 @@ final class Folder {
 	 * Its identifier.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function id(): string {
 		return $this->id;
@@ -142,6 +147,7 @@ final class Folder {
 	 * @param mixed  $fallback Returned when it is not set.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function get( string $key, mixed $fallback = null ): mixed {
 		return $this->config[ $key ] ?? $fallback;
@@ -153,6 +159,7 @@ final class Folder {
 	 * @param bool $dated Whether to include this month's subdirectory.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function path( bool $dated = false ): string {
 		$uploads = wp_upload_dir();
@@ -170,6 +177,7 @@ final class Folder {
 	 * @param bool $dated Whether to include this month's subdirectory.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function url( bool $dated = false ): string {
 		$uploads = wp_upload_dir();
@@ -182,6 +190,7 @@ final class Folder {
 	 * This month, as WordPress writes it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function period(): string {
 		return (string) current_time( 'Y/m' );
@@ -198,6 +207,7 @@ final class Folder {
 	 * @param string $relative Where the file is, relative to this folder.
 	 *
 	 * @return string|null The resolved path, or null when it is not in here.
+	 * @since 1.0.0
 	 */
 	public function file( string $relative ): ?string {
 		return Path::within( $this->path(), $relative );
@@ -274,6 +284,7 @@ final class Folder {
 	 * @param string $name      The name wanted.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function free_name( string $directory, string $name ): string {
 		$extension = Filename::extension( $name );
@@ -293,6 +304,7 @@ final class Folder {
 	 * @param string $path The file.
 	 *
 	 * @return bool Always true: the copy is what mattered.
+	 * @since 1.0.0
 	 */
 	private static function unlink( string $path ): bool {
 		wp_delete_file( $path );
@@ -306,6 +318,7 @@ final class Folder {
 	 * @param bool $dated Whether to make this month's subdirectory too.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function create( bool $dated = false ): bool {
 		$path = $this->path( $dated && (bool) $this->config['dated'] );
@@ -319,6 +332,7 @@ final class Folder {
 	 * @param bool $force Rewrite them even if they look current.
 	 *
 	 * @return bool|WP_Error True when they are there, an error saying why not.
+	 * @since 1.0.0
 	 */
 	public function protect( bool $force = false ): bool|WP_Error {
 		return Guard::apply( $this, $force );
@@ -328,6 +342,7 @@ final class Folder {
 	 * Take them away again. For uninstalling.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function unprotect(): bool {
 		return Guard::remove( $this );
@@ -340,6 +355,7 @@ final class Folder {
 	 * is_protected(), which asks the site.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function has_guard_files(): bool {
 		return Guard::present( $this );
@@ -358,6 +374,7 @@ final class Folder {
 	 * @param bool $force Ask again rather than using the cached answer.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function is_protected( bool $force = false ): bool {
 		return 'refused' === $this->exposure( $force );
@@ -387,6 +404,7 @@ final class Folder {
 	 * @param bool $force Ask again rather than using the cached answer.
 	 *
 	 * @return string `refused`, `public` or `unknown`.
+	 * @since 1.0.0
 	 */
 	private function exposure( bool $force ): string {
 		$key = Runtime::key( 'exposure_' . $this->id );
@@ -419,6 +437,7 @@ final class Folder {
 	 *                       several folders'.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function rules_for_server( bool $internal = true ): string {
 		$parent = $this->parent();
@@ -441,6 +460,7 @@ final class Folder {
 	 * @param array<string, string> $uploads What WordPress was going to do.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public function filter_upload_dir( array $uploads ): array {
 		if ( ! $this->wants_this_upload() ) {
@@ -460,6 +480,7 @@ final class Folder {
 	 * Whether the upload happening now belongs in here.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function wants_this_upload(): bool {
 		$wanted = $this->config['upload_for'];

@@ -22,6 +22,8 @@ use SugarCommerce\Storage\Utils\Runtime;
  * a bracket or a newline used to break the file or add a line to it — which
  * on Apache means the site returns a 500 until somebody finds the .htaccess,
  * and the folder is unprotected until they do.
+ *
+ * @since 1.0.0
  */
 final class Rules {
 
@@ -44,6 +46,7 @@ final class Rules {
 	 * @param string[] $extensions The extensions.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public static function safe_extensions( array $extensions ): array {
 		$safe = [];
@@ -69,6 +72,7 @@ final class Rules {
 	 * @param string[] $extensions Extensions that stay public.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function htaccess( string $id, array $extensions = [] ): string {
 		$extensions = self::safe_extensions( $extensions );
@@ -135,6 +139,7 @@ final class Rules {
 	 *                             without it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function nginx( string $uploads, string $url_path, array $extensions = [], bool $internal = true ): string {
 		$extensions = self::safe_extensions( $extensions );
@@ -171,6 +176,7 @@ final class Rules {
 	 * The internal location nginx serves protected files through.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function internal_location(): string {
 		/**

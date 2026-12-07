@@ -20,6 +20,8 @@ namespace SugarCommerce\Storage\Files;
  * rather than parsing the archive. That is enough to list what is inside,
  * which is all an inspection needs, and a parser that must be correct about
  * a hostile file is a far larger thing to be responsible for.
+ *
+ * @since 1.0.0
  */
 final class ZipDirectory {
 

@@ -14,8 +14,6 @@ namespace SugarCommerce\Storage\Files;
 
 
 /**
- * Class ContentDisposition
- *
  * Builds the `Content-Disposition` header that names a downloaded file,
  * correctly for filenames in any script.
  *

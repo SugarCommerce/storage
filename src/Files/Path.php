@@ -31,6 +31,8 @@ use SugarCommerce\Plugin\Assets;
  * What actually works is resolving both paths and comparing them, which is
  * what within() does — and it is the only function here anything security
  * related should be calling.
+ *
+ * @since 1.0.0
  */
 final class Path {
 
@@ -55,6 +57,7 @@ final class Path {
 	 * @param string $candidate The path in question, absolute or relative to it.
 	 *
 	 * @return string|null The resolved path, or null when it is not in there.
+	 * @since 1.0.0
 	 */
 	public static function within( string $directory, string $candidate ): ?string {
 		if ( '' === $directory || '' === $candidate ) {
@@ -114,6 +117,7 @@ final class Path {
 	 * @param int   $max_length Most characters to keep. 0 for no limit.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function clean( mixed $value, int $max_length = 0 ): string {
 		if ( ! is_scalar( $value ) ) {
@@ -154,6 +158,7 @@ final class Path {
 	 * @param string $path The path.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_absolute( string $path ): bool {
 		return str_starts_with( $path, '/' )
@@ -171,6 +176,7 @@ final class Path {
 	 * @param string $path The path.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function normalize( string $path ): string {
 		if ( function_exists( 'wp_normalize_path' ) ) {
@@ -196,6 +202,7 @@ final class Path {
 	 * @param string $url The URL, or a path already.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	public static function from_url( string $url ): ?string {
 		if ( '' === $url ) {
@@ -246,6 +253,7 @@ final class Path {
 	 * @param string $path The path.
 	 *
 	 * @return string|null Null when WordPress serves nothing there.
+	 * @since 1.0.0
 	 */
 	public static function to_url( string $path ): ?string {
 		if ( '' === $path ) {
@@ -269,6 +277,7 @@ final class Path {
 	 * @param string $file A URL or a path.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_local( string $file ): bool {
 		return null !== self::from_url( $file );
