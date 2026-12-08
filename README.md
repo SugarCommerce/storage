@@ -396,7 +396,7 @@ sugarcommerce/plugin's `Runtime`, the family's one copy of that rule.
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later
+* WordPress 7.2 or later
 * `sugarcommerce/plugin` (its `Runtime` names the hooks, `Assets` serves the files)
 
 ## License
