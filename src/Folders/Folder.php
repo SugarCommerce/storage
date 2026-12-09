@@ -18,7 +18,9 @@ use SugarCommerce\Storage\Utils\Runtime;
 use WP_Error;
 
 /**
- * A directory under uploads that the web server is told to refuse.
+ * A directory under uploads that the web server is told to refuse -- or,
+ * registered `private`, one outside the web root ({@see PrivateRoot}),
+ * where no address reaches it.
  *
  * Two things it does that are worth stating.
  *
@@ -97,6 +99,15 @@ final class Folder {
 				// of its own, and that folder's .htaccess and nginx rule
 				// do the refusing, once for all of them.
 				'within'            => '',
+
+				// Kept outside the web root when the site has somewhere
+				// to keep it ({@see PrivateRoot}), for files nobody should
+				// have by address at all. Under uploads, guarded, when it
+				// has not, and Site Health says so.
+				'private'           => false,
+
+				// What the folder holds, in words, for Site Health.
+				'label'             => '',
 			],
 			$config
 		);
@@ -162,8 +173,7 @@ final class Folder {
 	 * @since 1.0.0
 	 */
 	public function path( bool $dated = false ): string {
-		$uploads = wp_upload_dir();
-		$path    = trailingslashit( (string) $uploads['basedir'] ) . $this->relative;
+		$path = (bool) $this->config['private'] ? PrivateRoot::locate( $this ) : trailingslashit( (string) wp_upload_dir()['basedir'] ) . $this->relative;
 
 		return $dated ? $path . '/' . $this->period() : $path;
 	}
@@ -377,7 +387,22 @@ final class Folder {
 	 * @since 1.0.0
 	 */
 	public function is_protected( bool $force = false ): bool {
-		return 'refused' === $this->exposure( $force );
+		return $this->is_outside_web_root() || 'refused' === $this->exposure( $force );
+	}
+
+	/**
+	 * Whether it is kept outside the web root, where no address reaches it.
+	 *
+	 * False for a `private` folder the site had nowhere to put but uploads.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return bool
+	 */
+	public function is_outside_web_root(): bool {
+		$base = (bool) $this->config['private'] ? PrivateRoot::base() : '';
+
+		return '' !== $base && str_starts_with( wp_normalize_path( $this->path() ) . '/', $base . '/' );
 	}
 
 	/**
@@ -395,7 +420,7 @@ final class Folder {
 	 * @return bool
 	 */
 	public function is_public( bool $force = false ): bool {
-		return 'public' === $this->exposure( $force );
+		return ! $this->is_outside_web_root() && 'public' === $this->exposure( $force );
 	}
 
 	/**
@@ -436,10 +461,14 @@ final class Folder {
 	 *                       needs; without it for rules that are one of
 	 *                       several folders'.
 	 *
-	 * @return string
+	 * @return string '' for a folder outside the web root, which needs none.
 	 * @since 1.0.0
 	 */
 	public function rules_for_server( bool $internal = true ): string {
+		if ( $this->is_outside_web_root() ) {
+			return '';
+		}
+
 		$parent = $this->parent();
 
 		if ( null !== $parent ) {

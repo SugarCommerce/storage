@@ -452,6 +452,18 @@ if ( ! function_exists( 'wp_mkdir_p' ) ) {
 	}
 }
 
+if ( ! function_exists( 'path_is_absolute' ) ) {
+	function path_is_absolute( $path ) {
+		return '' !== (string) $path && ( '/' === $path[0] || 1 === preg_match( '#^[a-zA-Z]:[\\\\/]#', (string) $path ) );
+	}
+}
+
+if ( ! function_exists( 'wp_is_writable' ) ) {
+	function wp_is_writable( $path ) {
+		return is_writable( $path );
+	}
+}
+
 if ( ! function_exists( 'wp_delete_file' ) ) {
 	function wp_delete_file( $path ) {
 		if ( file_exists( $path ) ) {

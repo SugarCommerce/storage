@@ -59,7 +59,8 @@ final class Delivery {
 	 *
 	 * @param string               $path    The file, already confirmed to be
 	 *                                      one this person may have.
-	 * @param array<string, mixed> $options filename, mime_type, force_download, ranges.
+	 * @param array<string, mixed> $options filename, mime_type, force_download, ranges, and
+	 *                                      server (false: read it through PHP, never X-Sendfile).
 	 *
 	 * @return never
 	 * @since 1.0.0
@@ -133,7 +134,7 @@ final class Delivery {
 			exit;
 		}
 
-		if ( self::via_server( $path ) ) {
+		if ( (bool) ( $options['server'] ?? true ) && self::via_server( $path ) ) {
 			exit;
 		}
 

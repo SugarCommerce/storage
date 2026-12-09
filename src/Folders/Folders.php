@@ -89,6 +89,7 @@ final class Folders {
 		self::$hooked = true;
 
 		add_action( 'admin_init', [ __CLASS__, 'protect_all' ] );
+		add_filter( 'site_status_tests', [ SiteHealth::class, 'tests' ] );
 	}
 
 	/**
@@ -157,19 +158,22 @@ final class Folders {
 	 *
 	 * @param string               $id       The folder's identifier.
 	 * @param string               $relative Where the file is inside it.
-	 * @param array<string, mixed> $options  filename, mime_type, force_download, ranges.
+	 * @param array<string, mixed> $options  As Delivery::send() takes them.
 	 *
 	 * @return false
 	 * @since 1.0.0
 	 */
 	public static function deliver( string $id, string $relative, array $options = [] ): bool {
-		$path = self::get( $id )?->file( $relative );
+		$folder = self::get( $id );
+		$path   = $folder?->file( $relative );
 
-		if ( null === $path ) {
+		if ( null === $folder || null === $path ) {
 			return false;
 		}
 
-		Delivery::send( $path, $options );
+		// Outside the web root the server has no address for it: X-Sendfile
+		// would need a rule of its own, so PHP reads it.
+		Delivery::send( $path, $folder->is_outside_web_root() ? [ 'server' => false ] + $options : $options );
 	}
 
 	/**
