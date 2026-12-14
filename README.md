@@ -27,6 +27,7 @@ build on the helpers here.
 * Register an upload folder the server refuses, prove it over HTTP, and deliver from it with ranges and X-Sendfile
 * Keep a private folder outside the web root where the site allows it, and say in Site Health when it cannot
 * Check a path is inside a directory after resolving `..` and symlinks
+* Delete a folder and everything in it on uninstall, never leaving the folder you name
 * Look up MIME types, decide inline or download, and file a type into a category
 * Rename a file without letting it change type, and refuse names that hide their real extension
 * Name a download in both RFC 6266 forms, so any script saves under its real name
@@ -171,6 +172,23 @@ and how to fix it (critical if the server was asked for a file in there and
 handed it over). Files already under uploads move across whole the first time
 the folder is asked for once a private directory is available; a move that
 cannot be made (another disk) leaves them where they are.
+
+### Deleting a folder on uninstall
+
+```php
+use SugarCommerce\Storage\Folders\Remove;
+
+$uploads = (string) wp_upload_dir()['basedir'];
+
+Remove::tree( $uploads . '/my-plugin', $uploads );                   // true when it is gone
+Remove::tree( dirname( $folder->path() ), dirname( $folder->path(), 2 ) );
+```
+
+The folder has to be inside the root you give, after `..` and symlinks are resolved, and is never the root itself.
+`/`, ABSPATH, `WP_CONTENT_DIR`, uploads and the private directory -- and any folder that holds one of them -- are
+refused whatever root is given, so a path built from an empty setting cannot take the site with it. A symlink in the
+tree is deleted as a link, never followed; a folder that is itself a symlink is refused. A folder that is not there
+is true, a root that is not there false.
 
 ### Object storage
 
@@ -416,7 +434,7 @@ sugarcommerce/plugin's `Runtime`, the family's one copy of that rule.
 
 * `Files/` -- paths, MIME types, filenames, download names, upload inspection and streamed zips
 * `Models/` -- what an inspection found (`Inspection`) and a zip member written (`ZipEntry`)
-* `Folders/` -- protected upload folders: registering, guard files and server rules, delivery, and the private directory outside the web root with its Site Health check
+* `Folders/` -- protected upload folders: registering, guard files and server rules, delivery, the private directory outside the web root with its Site Health check, and deleting a folder on uninstall
 * `Traits/` -- `ZipStream`'s format records, kept apart from deciding what goes in the archive
 * `Utils/` -- the build's prefix, for hook names
 
@@ -428,6 +446,7 @@ sugarcommerce/plugin's `Runtime`, the family's one copy of that rule.
 * Names a download in both RFC 6266 forms with control characters, direction overrides and path separators gone, so a name cannot spoof its extension or break the header
 * Writes zip entry names that cannot escape the archive when extracted -- no `..`, backslashes, drive letters or Windows dot-segments
 * Answers a range it cannot satisfy with 416, rather than with the whole file
+* Deletes a folder only inside the root it is given, never `/`, ABSPATH, `WP_CONTENT_DIR`, uploads or the private directory, and never follows a symlink out of it
 * Keeps a `private` folder where no address reaches it when the site allows, and never takes a directory inside the web root or uploads for one
 * Refuses an upload whose bytes are an executable, a disguised type, or a zip with one inside, whatever its extension says
 
