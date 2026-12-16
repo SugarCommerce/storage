@@ -33,8 +33,14 @@ use SugarCommerce\Storage\Utils\Runtime;
  * 1. The `SUGARCOMMERCE_PRIVATE_DIR` constant, from wp-config.php.
  * 2. `wp-private` beside the web root: the directory WordPress is served
  *    from (ABSPATH, less the path in its address for a WordPress in a
- *    subdirectory of its site), one level up.
+ *    subdirectory of its site), one level up -- or further, past a
+ *    directory another site is served from.
  * 3. The `private_dir` filter, given either, has the last word.
+ *
+ * Several sites can share either: two beside each other in one account (a
+ * shop and its staging copy), or a network's. So each has a directory of
+ * its own in there, and none can delete or read what is another's
+ * ({@see self::site()}).
  *
  * Whatever is asked for is used only when it is outside the web root and
  * writable. Worked out the same way on every request -- a page, cron,
@@ -97,16 +103,51 @@ final class PrivateRoot {
 	}
 
 	/**
-	 * `wp-private` one level above the web root.
+	 * `wp-private` above the web root, where no site is served from.
 	 *
-	 * @return string '' when the web root is the top of the disk.
+	 * One level up, unless that is another site's web root: an addon domain
+	 * or a subdomain is often a directory inside `public_html`, and
+	 * `public_html/wp-private` has an address on the main site.
+	 *
+	 * @return string '' when there is nothing above but the top of the disk.
 	 * @since 1.0.0
 	 */
 	public static function beside_web_root(): string {
-		$root   = self::web_root();
-		$parent = untrailingslashit( wp_normalize_path( dirname( $root ) ) );
+		$dir = self::web_root();
 
-		return '' === $parent || $parent === $root ? '' : $parent . '/' . self::DIRECTORY;
+		do {
+			$below = $dir;
+			$dir   = untrailingslashit( wp_normalize_path( dirname( $below ) ) );
+		} while ( '' !== $dir && $dir !== $below && self::served( $dir ) );
+
+		return '' === $dir || $dir === $below ? '' : $dir . '/' . self::DIRECTORY;
+	}
+
+	/**
+	 * Whether a directory looks like one a site is served from: named as
+	 * hosts name them, or with the files only a web root has.
+	 *
+	 * @param string $dir The directory.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	private static function served( string $dir ): bool {
+		if ( in_array( basename( $dir ), [ 'public_html', 'httpdocs', 'htdocs' ], true ) ) {
+			return true;
+		}
+
+		if ( ! self::reachable( $dir ) ) {
+			return false;
+		}
+
+		foreach ( [ 'index.php', 'index.html', '.htaccess' ] as $name ) {
+			if ( is_file( $dir . '/' . $name ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -186,13 +227,35 @@ final class PrivateRoot {
 			return $public;
 		}
 
-		$private = $base . '/' . $folder->relative();
+		$private = $base . '/' . self::site( $base ) . $folder->relative();
 
 		if ( is_dir( $private ) || ! is_dir( $public ) ) {
 			return $private;
 		}
 
 		return self::move( $public, $private ) ? $private : $public;
+	}
+
+	/**
+	 * This site's own directory in the private directory.
+	 *
+	 * Beside the web root it is named after the folder WordPress is in,
+	 * since every WordPress around there finds the same `wp-private` -- a
+	 * staging copy in `/staging/` has the shop's web root too. A directory
+	 * the site named itself is taken as its own. In a network every site
+	 * but the main one has `sites/{id}`, as it has under uploads.
+	 *
+	 * @param string $base The private directory, from base().
+	 *
+	 * @return string '' or a path with a trailing slash.
+	 * @since 1.0.0
+	 */
+	private static function site( string $base ): string {
+		$site = $base === self::beside_web_root()
+			? str_replace( '/', '-', substr( untrailingslashit( wp_normalize_path( ABSPATH ) ), strlen( dirname( $base ) ) + 1 ) ) . '/'
+			: '';
+
+		return is_multisite() && ! is_main_site() ? $site . 'sites/' . get_current_blog_id() . '/' : $site;
 	}
 
 	/**

@@ -144,8 +144,8 @@ request.
 A file nobody should ever have by address -- a customer's tax certificate, an
 export with addresses in it -- is safest where the web server has no address
 for it at all. Register the folder `private` and it is kept in `wp-private`,
-one level above the directory the site is served from (beside `public_html`,
-say), when the server can write there:
+above the directory the site is served from (beside `public_html`, say), when
+the server can write there:
 
 ```php
 Folders::register( 'certificates', [
@@ -164,8 +164,12 @@ true without asking the site, and `server_rules()` is empty.
 Where it goes: the `SUGARCOMMERCE_PRIVATE_DIR` constant in wp-config.php
 when it is set, otherwise `wp-private` beside the web root (the web root is
 ABSPATH, less the path in the WordPress address for a WordPress installed in
-a subdirectory of its site); the `private_dir` filter has the last word. It
-is used only when it is absolute, outside the web root and uploads, inside
+a subdirectory of its site), or further up when that directory is itself one a
+site is served from, as `public_html` is to an addon domain inside it; the
+`private_dir` filter has the last word. Sites that share a `wp-private` each
+have a directory in it, named after the folder WordPress is in, and the sites of
+a network have `sites/{id}`, so no site's files are another's to delete. The
+directory is used only when it is absolute, outside the web root and uploads, inside
 `open_basedir`, and writable. Otherwise -- a host that allows nothing above
 the web root -- the folder stays under uploads, guarded like any other, and
 a Site Health check says which folders are there, why that matters on nginx,

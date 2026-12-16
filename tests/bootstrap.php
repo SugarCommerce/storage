@@ -101,6 +101,7 @@ function wp_test_reset(): void {
 	$GLOBALS['wp_test_is_admin']          = true;
 	$GLOBALS['wp_test_is_ssl']            = false;
 	$GLOBALS['wp_test_home_url']          = 'https://example.test';
+	$GLOBALS['wp_test_blog_id']           = 0;
 	$GLOBALS['test_user_can']             = true;
 	$GLOBALS['test_user_id']              = 1;
 	$GLOBALS['wp_test_cron']              = [];
@@ -385,6 +386,26 @@ if ( ! function_exists( 'home_url' ) ) {
 if ( ! function_exists( 'site_url' ) ) {
 	function site_url( $path = '' ) {
 		return home_url( $path );
+	}
+}
+
+// A network when `$GLOBALS['wp_test_blog_id']` names one of its sites; 1 is
+// the main one.
+if ( ! function_exists( 'is_multisite' ) ) {
+	function is_multisite() {
+		return $GLOBALS['wp_test_blog_id'] > 0;
+	}
+}
+
+if ( ! function_exists( 'is_main_site' ) ) {
+	function is_main_site() {
+		return $GLOBALS['wp_test_blog_id'] < 2;
+	}
+}
+
+if ( ! function_exists( 'get_current_blog_id' ) ) {
+	function get_current_blog_id() {
+		return max( 1, $GLOBALS['wp_test_blog_id'] );
 	}
 }
 

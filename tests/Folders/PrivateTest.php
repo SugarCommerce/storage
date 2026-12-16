@@ -151,6 +151,57 @@ final class PrivateTest extends TestCase {
 	}
 
 	/**
+	 * Two sites beside each other -- a shop and its staging copy -- find the
+	 * same `wp-private`, and each keeps to its own directory in it.
+	 */
+	public function test_sites_beside_each_other_do_not_share_a_folder(): void {
+		$abspath = untrailingslashit( wp_normalize_path( ABSPATH ) );
+
+		$this->assertSame( dirname( $abspath ) . '/wp-private/site/shop/certificates-abc', $this->folder()->path() );
+		$this->assertTrue( $this->folder()->is_outside_web_root() );
+
+		// A copy at /site/ of the shop's own address has the shop's web root.
+		$GLOBALS['wp_test_home_url'] = 'https://example.test/' . basename( $abspath );
+
+		$this->assertSame(
+			dirname( $abspath, 2 ) . '/wp-private/' . basename( dirname( $abspath ) ) . '-site/shop/certificates-abc',
+			$this->folder()->path()
+		);
+	}
+
+	/**
+	 * Every site of a network has the same web root and the same constant.
+	 */
+	public function test_sites_of_a_network_do_not_share_a_folder(): void {
+		$this->private_dir( $this->private );
+
+		$GLOBALS['wp_test_blog_id'] = 1;
+		$this->assertSame( $this->private . '/shop/certificates-abc', $this->folder()->path() );
+
+		$GLOBALS['wp_test_blog_id'] = 2;
+		$this->assertSame( $this->private . '/sites/2/shop/certificates-abc', $this->folder()->path() );
+	}
+
+	/**
+	 * A site served from inside another's web root: one level up has an
+	 * address on that other site, so it goes above both.
+	 */
+	public function test_it_is_never_in_another_sites_web_root(): void {
+		$abspath = untrailingslashit( wp_normalize_path( ABSPATH ) );
+		$main    = dirname( $abspath );
+		$index   = $main . '/index.php';
+
+		file_put_contents( $index, '<?php // The main site.' );
+
+		try {
+			$this->assertSame( dirname( $main ) . '/wp-private', PrivateRoot::beside_web_root() );
+			$this->assertSame( dirname( $main ) . '/wp-private/' . basename( $main ) . '-site/shop/certificates-abc', $this->folder()->path() );
+		} finally {
+			unlink( $index );
+		}
+	}
+
+	/**
 	 * Somewhere writable outside the web root: the folder is there, and
 	 * nothing about it needs asking over HTTP or a server rule.
 	 */
