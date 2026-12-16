@@ -654,4 +654,17 @@ final class ZipStreamTest extends TestCase {
 		$this->assertSame( array( 'docs/readme.txt', 'bin/setup.exe' ), ZipDirectory::names( $this->bytes ) );
 		$this->assertSame( 'flagged', ( new Inspector() )->scan( 'bundle.zip', substr( $this->bytes, 0, 64 ), substr( $this->bytes, -400 ) )->state );
 	}
+
+	/**
+	 * A drive is taken off wherever it comes to be the front of the name,
+	 * not only where it was to begin with.
+	 */
+	public function test_no_name_starts_with_a_drive(): void {
+		$zip = new ZipStream( static function (): void {} );
+
+		$this->assertSame( 'x.txt', $zip->add_string( '/C:/x.txt', '1' )->name );
+		$this->assertSame( 'y.txt', $zip->add_string( '.\\C:\\y.txt', '1' )->name );
+		$this->assertSame( 'z.txt', $zip->add_string( 'C:D:../z.txt', '1' )->name );
+		$this->assertSame( 'a/C:/b.txt', $zip->add_string( 'a/C:/b.txt', '1' )->name );
+	}
 }

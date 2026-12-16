@@ -499,12 +499,25 @@ final class ZipStream {
 	private static function clean( string $name ): string {
 		$name = (string) preg_replace( '/[\x00-\x1F\x7F]|[\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', mb_scrub( $name, 'UTF-8' ) );
 		$name = str_replace( '\\', '/', $name );
-		$name = (string) preg_replace( '#^[A-Za-z]:#', '', $name );
 
 		$parts = array_filter(
 			explode( '/', $name ),
 			static fn( string $part ): bool => '' !== trim( $part, ' .' )
 		);
+
+		// A drive at the front, whether it was there to begin with or is now
+		// that `./` before it has gone.
+		foreach ( $parts as $at => $part ) {
+			$part = (string) preg_replace( '#^(?:[A-Za-z]:)+#', '', $part );
+
+			if ( '' !== trim( $part, ' .' ) ) {
+				$parts[ $at ] = $part;
+
+				break;
+			}
+
+			unset( $parts[ $at ] );
+		}
 
 		$name = rtrim( mb_strcut( implode( '/', $parts ), 0, self::NAME_BYTES, 'UTF-8' ), '/' );
 
