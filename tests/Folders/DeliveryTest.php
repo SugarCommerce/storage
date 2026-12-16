@@ -175,4 +175,17 @@ final class DeliveryTest extends TestCase {
 			'The path below uploads is what X-Accel-Redirect needs.'
 		);
 	}
+
+	/**
+	 * nginx reads X-Accel-Redirect as an address, so the path is written as
+	 * one: below uploads, folders and all, each name encoded.
+	 */
+	public function test_the_path_nginx_is_given_is_an_address(): void {
+		$uploads = (string) wp_upload_dir()['basedir'];
+		$uri     = new ReflectionMethod( Delivery::class, 'internal_uri' );
+
+		$this->assertSame( '/protected-files/shop/2026/12/kit.zip', $uri->invoke( null, $uploads . '/shop/2026/12/kit.zip' ) );
+		$this->assertSame( '/protected-files/shop/100%25%20Pure%20%231%3F.zip', $uri->invoke( null, $uploads . '/shop/100% Pure #1?.zip' ) );
+		$this->assertSame( '', $uri->invoke( null, '/etc/passwd' ) );
+	}
 }

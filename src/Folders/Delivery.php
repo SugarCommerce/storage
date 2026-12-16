@@ -178,18 +178,13 @@ final class Delivery {
 		}
 
 		if ( self::is_nginx() ) {
-			$uploads = wp_upload_dir();
-			$base    = wp_normalize_path( (string) $uploads['basedir'] );
-			$file    = wp_normalize_path( $path );
+			$location = self::internal_uri( $path );
 
-			// The whole path below the uploads directory, not basename() --
-			// which is what this used to send, so every file in a dated
-			// folder resolved to nothing and 404'd.
-			if ( ! str_starts_with( $file, $base . '/' ) ) {
+			if ( '' === $location ) {
 				return false;
 			}
 
-			header( 'X-Accel-Redirect: ' . Rules::internal_location() . ltrim( substr( $file, strlen( $base ) ), '/' ) );
+			header( 'X-Accel-Redirect: ' . $location );
 
 			return true;
 		}
@@ -197,6 +192,30 @@ final class Delivery {
 		header( 'X-Sendfile: ' . $path );
 
 		return true;
+	}
+
+	/**
+	 * A file's address in nginx's internal location.
+	 *
+	 * The whole path below the uploads directory, not basename() -- which is
+	 * what this used to send, so every file in a dated folder resolved to
+	 * nothing and 404'd. Encoded, because nginx reads it as an address: a
+	 * `%`, a `?` or a `#` in a name was a 404 too.
+	 *
+	 * @param string $path The file.
+	 *
+	 * @return string '' for a file outside the uploads directory.
+	 * @since 1.0.0
+	 */
+	private static function internal_uri( string $path ): string {
+		$base = wp_normalize_path( (string) wp_upload_dir()['basedir'] );
+		$file = wp_normalize_path( $path );
+
+		if ( ! str_starts_with( $file, $base . '/' ) ) {
+			return '';
+		}
+
+		return Rules::internal_location() . implode( '/', array_map( 'rawurlencode', explode( '/', substr( $file, strlen( $base ) + 1 ) ) ) );
 	}
 
 	/**
