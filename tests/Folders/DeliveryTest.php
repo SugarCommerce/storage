@@ -121,6 +121,50 @@ final class DeliveryTest extends TestCase {
 	}
 
 	/**
+	 * Part of a file is sent only to go on with the same file.
+	 *
+	 * A browser told no ETag or date starts a lost download again; one told
+	 * them asks `If-Range`, and the end of a newer file after the start of
+	 * an older one opens as neither.
+	 */
+	public function test_a_download_goes_on_only_with_the_same_file(): void {
+		$file = (string) tempnam( sys_get_temp_dir(), 'delivery' );
+
+		file_put_contents( $file, 'one' );
+		touch( $file, 1_700_000_000 );
+
+		$validators = new ReflectionMethod( Delivery::class, 'validators' );
+		$is_same    = new ReflectionMethod( Delivery::class, 'is_same' );
+		$known      = $validators->invoke( null, $file );
+		$asks       = static function ( ?string $had ) use ( $is_same, $known ): bool {
+			unset( $_SERVER['HTTP_IF_RANGE'] );
+
+			if ( null !== $had ) {
+				$_SERVER['HTTP_IF_RANGE'] = $had;
+			}
+
+			return $is_same->invoke( null, $known );
+		};
+
+		$this->assertSame( '"6553f100-3"', $known['ETag'] );
+		$this->assertSame( 'Tue, 14 Nov 2023 22:13:20 GMT', $known['Last-Modified'] );
+		$this->assertTrue( $asks( null ) );
+		$this->assertTrue( $asks( $known['ETag'] ) );
+		$this->assertTrue( $asks( $known['Last-Modified'] ) );
+		$this->assertFalse( $asks( '"another"' ) );
+		$this->assertFalse( $asks( 'Mon, 13 Nov 2023 22:13:20 GMT' ) );
+
+		file_put_contents( $file, 'three' );
+		touch( $file, 1_700_000_000 );
+		clearstatcache();
+
+		$this->assertNotSame( $known['ETag'], $validators->invoke( null, $file )['ETag'] );
+
+		unset( $_SERVER['HTTP_IF_RANGE'] );
+		unlink( $file );
+	}
+
+	/**
 	 * A file in object storage is redirected to rather than read.
 	 *
 	 * The signed URL is the point of object storage, and proxying the bytes

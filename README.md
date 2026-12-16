@@ -91,8 +91,11 @@ Folders::deliver( 'downloads', $order->file_path, [
 It does not decide **whether this person** may have the file. That is your
 question, and it has to be answered before the call above.
 
-Delivery sends ranges (so a download resumes and a video seeks), answers an
-unsatisfiable range with a 416 rather than the whole file, sends
+Delivery sends ranges (so a download resumes and a video seeks) with the
+`ETag` and `Last-Modified` a browser needs to resume, sends the whole file
+when it has changed since (`If-Range`), tells a HEAD about the file without
+sending it, answers an unsatisfiable range with a 416 rather than the whole
+file, sends
 `X-Content-Type-Options: nosniff`, never renders HTML, SVG or script inline,
 and hands the file to the web server when it can: Apache when core's
 `apache_mod_loaded( 'mod_xsendfile' )` says so (never guessed under PHP-FPM,

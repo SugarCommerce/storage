@@ -122,7 +122,8 @@ final class Delivery {
 		self::headers( $name, $type, $download );
 
 		$size  = (int) filesize( $path );
-		$range = ( $options['ranges'] ?? true ) ? self::range( $size ) : null;
+		$known = self::validators( $path );
+		$range = ( $options['ranges'] ?? true ) && self::is_same( $known ) ? self::range( $size ) : null;
 
 		if ( false === $range ) {
 			// Asked for, and not satisfiable. Said properly rather than
@@ -138,6 +139,11 @@ final class Delivery {
 			exit;
 		}
 
+		// After the server was asked: it names the files it sends itself.
+		foreach ( $known as $name => $value ) {
+			header( $name . ': ' . $value );
+		}
+
 		[ $start, $end ] = $range ?? [ 0, $size - 1 ];
 
 		if ( null !== $range ) {
@@ -148,7 +154,11 @@ final class Delivery {
 		header( 'Accept-Ranges: bytes' );
 		header( 'Content-Length: ' . ( $end - $start + 1 ) );
 
-		self::read( $path, $start, $end );
+		// A HEAD is told about the file and sent none of it.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Only compared.
+		if ( 'HEAD' !== strtoupper( (string) ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
+			self::read( $path, $start, $end );
+		}
 
 		exit;
 	}
@@ -319,6 +329,45 @@ final class Delivery {
 		$attachment = ContentDisposition::attachment( $filename );
 
 		header( 'Content-Disposition: ' . ( $download ? $attachment : 'inline' . substr( $attachment, strlen( 'attachment' ) ) ) );
+	}
+
+	/**
+	 * What tells this version of a file from the next: an ETag, from its
+	 * size and when it last changed, and that date.
+	 *
+	 * A browser only goes on with a download it lost when it was told one
+	 * of them. Without, it starts the file again.
+	 *
+	 * @param string $path The file.
+	 *
+	 * @return array<string, string> Header values, by name.
+	 * @since 1.0.0
+	 */
+	private static function validators( string $path ): array {
+		$changed = (int) filemtime( $path );
+
+		return [
+			'ETag'          => sprintf( '"%x-%x"', $changed, (int) filesize( $path ) ),
+			'Last-Modified' => gmdate( 'D, d M Y H:i:s', $changed ) . ' GMT',
+		];
+	}
+
+	/**
+	 * Whether the file is still the one the request has part of.
+	 *
+	 * `If-Range` says which that was. Another one since, and the rest of it
+	 * after the start of the old would be neither: the whole file is sent.
+	 *
+	 * @param array<string, string> $known validators().
+	 *
+	 * @return bool True for a request that does not say.
+	 * @since 1.0.0
+	 */
+	private static function is_same( array $known ): bool {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared.
+		$had = isset( $_SERVER['HTTP_IF_RANGE'] ) ? trim( (string) wp_unslash( $_SERVER['HTTP_IF_RANGE'] ) ) : '';
+
+		return '' === $had || in_array( $had, $known, true );
 	}
 
 	/**
