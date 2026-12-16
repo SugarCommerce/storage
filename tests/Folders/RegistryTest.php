@@ -76,7 +76,7 @@ final class RegistryTest extends TestCase {
 	 */
 	public static function servers(): array {
 		return [
-			'LiteSpeed always'            => [ 'LiteSpeed', false, true ],
+			'LiteSpeed never'             => [ 'LiteSpeed', true, false, [ 'mod_xsendfile' ] ],
 			'nginx not until told'        => [ 'nginx/1.27.0', false, false ],
 			'nginx once told'             => [ 'nginx/1.27.0', true, true ],
 			'Flywheel is nginx'           => [ 'Flywheel/5.1.0', true, true ],

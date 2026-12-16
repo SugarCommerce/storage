@@ -156,8 +156,8 @@ final class Delivery {
 	/**
 	 * Give the file to the web server to send.
 	 *
-	 * Apache with mod_xsendfile, LiteSpeed, or nginx once somebody has added
-	 * the internal location. The server sends the file itself, which frees
+	 * Apache with mod_xsendfile, or nginx once somebody has added the
+	 * internal location. The server sends the file itself, which frees
 	 * the PHP worker for the length of a download — the difference between a
 	 * site that can serve twenty concurrent downloads and one that can serve
 	 * as many as it has workers.
@@ -204,19 +204,21 @@ final class Delivery {
 	 *
 	 * Apache only with mod_xsendfile loaded, and only when PHP can see the
 	 * module list -- under PHP-FPM it cannot, and guessing yes there hands
-	 * the browser an empty response. LiteSpeed always. nginx only once
-	 * somebody has added the internal location, which nothing here can see,
-	 * so it is off until the `{prefix}_nginx_xsendfile` filter says
-	 * otherwise.
+	 * the browser an empty response. nginx only once somebody has added the
+	 * internal location, which nothing here can see, so it is off until the
+	 * `{prefix}_nginx_xsendfile` filter says otherwise.
+	 *
+	 * LiteSpeed never: it does not know X-Sendfile, and passes the header
+	 * to the browser with nothing after it. Its own X-LiteSpeed-Location
+	 * takes an address the site serves, and a guarded folder has none.
 	 *
 	 * @return bool
 	 * @since 1.0.0
 	 */
 	public static function server_sends_files(): bool {
-		// Before Apache: core counts LiteSpeed as Apache, but LiteSpeed
-		// sends files with no module to ask about.
+		// Before Apache: core counts LiteSpeed as Apache.
 		if ( str_contains( self::software(), 'litespeed' ) ) {
-			return true;
+			return false;
 		}
 
 		if ( self::is_nginx() ) {

@@ -94,11 +94,12 @@ question, and it has to be answered before the call above.
 Delivery sends ranges (so a download resumes and a video seeks), answers an
 unsatisfiable range with a 416 rather than the whole file, sends
 `X-Content-Type-Options: nosniff`, never renders HTML, SVG or script inline,
-and hands the file to the web server when it can: LiteSpeed always, Apache
-when core's `apache_mod_loaded( 'mod_xsendfile' )` says so (never guessed
-under PHP-FPM, where Apache's modules cannot be seen), nginx -- Flywheel's
-too, which core's `$is_nginx` misses -- once the `{prefix}_nginx_xsendfile`
-filter says the internal location is in place.
+and hands the file to the web server when it can: Apache when core's
+`apache_mod_loaded( 'mod_xsendfile' )` says so (never guessed under PHP-FPM,
+where Apache's modules cannot be seen), nginx -- Flywheel's too, which core's
+`$is_nginx` misses -- once the `{prefix}_nginx_xsendfile` filter says the
+internal location is in place. LiteSpeed does not know X-Sendfile, so PHP
+reads the file there.
 
 A file that arrived some other way -- fetched from an address, or named by
 a command on the server -- goes in with `import()`, under the name it is to
