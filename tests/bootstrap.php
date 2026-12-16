@@ -102,6 +102,7 @@ function wp_test_reset(): void {
 	$GLOBALS['wp_test_is_ssl']            = false;
 	$GLOBALS['wp_test_home_url']          = 'https://example.test';
 	$GLOBALS['wp_test_blog_id']           = 0;
+	$GLOBALS['wp_test_euid']              = null;
 	$GLOBALS['test_user_can']             = true;
 	$GLOBALS['test_user_id']              = 1;
 	$GLOBALS['wp_test_cron']              = [];
@@ -928,6 +929,7 @@ if ( ! function_exists( 'is_wp_error' ) ) {
 /* ─── HTTP, through FakeHttp ───────────────────────────────────────── */
 
 require_once __DIR__ . '/Support/FakeHttp.php';
+require_once __DIR__ . '/Support/posix.php';
 
 use SugarCommerce\Storage\Tests\Support\FakeHttp;
 

@@ -175,8 +175,9 @@ the web root -- the folder stays under uploads, guarded like any other, and
 a Site Health check says which folders are there, why that matters on nginx,
 and how to fix it (critical if the server was asked for a file in there and
 handed it over). Files already under uploads move across whole the first time
-the folder is asked for once a private directory is available; a move that
-cannot be made (another disk) leaves them where they are.
+the folder is asked for once a private directory is available, by the user that
+owns them (never by root running WP-CLI); a move that cannot be made (another
+disk) leaves them where they are.
 
 ### Deleting a folder on uninstall
 

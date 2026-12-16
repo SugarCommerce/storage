@@ -270,6 +270,25 @@ final class PrivateTest extends TestCase {
 	}
 
 	/**
+	 * Run by root, where everything looks writable, nothing is moved: the
+	 * site could not follow.
+	 */
+	public function test_files_are_only_moved_by_whoever_owns_them(): void {
+		$this->private_dir( '' );
+
+		$folder = $this->folder();
+		$stored = $folder->import( $this->upload(), 'cert.pdf' );
+
+		$this->private_dir( $this->private );
+
+		$GLOBALS['wp_test_euid'] = 0;
+		$this->assertSame( $this->uploads . '/shop/certificates-abc/cert.pdf', $folder->file( $stored ) );
+
+		$GLOBALS['wp_test_euid'] = null;
+		$this->assertSame( $this->private . '/shop/certificates-abc/cert.pdf', $folder->file( $stored ) );
+	}
+
+	/**
 	 * Set in wp-config.php, the constant is where they go.
 	 */
 	#[RunInSeparateProcess]

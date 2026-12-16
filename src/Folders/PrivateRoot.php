@@ -268,6 +268,13 @@ final class PrivateRoot {
 	 * @since 1.0.0
 	 */
 	private static function move( string $from, string $to ): bool {
+		// Only as whoever the folder belongs to. Run by root -- WP-CLI, a
+		// server's own cron -- a directory the site cannot write to looks
+		// usable, and the files would go where the site cannot follow.
+		if ( function_exists( 'posix_geteuid' ) && fileowner( $from ) !== posix_geteuid() ) {
+			return false;
+		}
+
 		if ( ! wp_mkdir_p( dirname( $to ) ) ) {
 			return false;
 		}
