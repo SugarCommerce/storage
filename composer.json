@@ -1,6 +1,6 @@
 {
   "name": "sugarcommerce/storage",
-  "description": "Files on disk for WordPress: protected upload folders with local delivery, safe paths, MIME types, filenames and download names, streamed zips, and upload inspection.",
+  "description": "File storage for WordPress plugins: uploads, protected folders and S3.",
   "type": "library",
   "license": "GPL-2.0-or-later",
   "homepage": "https://github.com/SugarCommerce/storage",
