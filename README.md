@@ -29,6 +29,7 @@ build on the helpers here.
 * Check a path is inside a directory after resolving `..` and symlinks
 * Delete a folder and everything in it on uninstall, never leaving the folder you name
 * Look up MIME types, decide inline or download, and file a type into a category
+* Name a file's kind for people -- "WAV audio" -- and offer a preview only where every browser can show one
 * Rename a file without letting it change type, and refuse names that hide their real extension
 * Name a download in both RFC 6266 forms, so any script saves under its real name
 * Stream a ZIP to the browser without building it first
@@ -247,6 +248,23 @@ Core answers first in `Mime::of()`, so a file is the same type here as in the
 media library, including anything a plugin added through the `mime_types`
 filter. The package's own table holds only what core has no answer for.
 
+`FileType` is the same file described for a person: its kind for filtering
+and icons, a label, and whether a preview can be offered. It works from the
+name alone, so it is for a list or a player, never for deciding whether an
+upload is safe.
+
+```php
+use SugarCommerce\Storage\Files\FileType;
+
+FileType::label( 'Mix.WAV' );                    // "WAV audio"
+FileType::kind_of_mime( 'application/pdf' );     // "document"
+FileType::inline( 'stem.aiff' );                 // "" -- not every browser plays it
+FileType::pretty( 'https://example.com/' );      // "example.com"
+```
+
+`inline()` offers only types every current browser shows in place, and
+nothing `Mime::must_download()` would send as a download.
+
 Names:
 
 ```php
@@ -441,7 +459,7 @@ sugarcommerce/plugin's `Runtime`, the family's one copy of that rule.
 
 ## How it is laid out
 
-* `Files/` -- paths, MIME types, filenames, download names, upload inspection and streamed zips
+* `Files/` -- paths, MIME types, file kinds and labels, filenames, download names, upload inspection and streamed zips
 * `Models/` -- what an inspection found (`Inspection`) and a zip member written (`ZipEntry`)
 * `Folders/` -- protected upload folders: registering, guard files and server rules, delivery, the private directory outside the web root with its Site Health check, and deleting a folder on uninstall
 * `Traits/` -- `ZipStream`'s format records, kept apart from deciding what goes in the archive
@@ -452,6 +470,7 @@ sugarcommerce/plugin's `Runtime`, the family's one copy of that rule.
 * Resolves a path, `..` and symlinks included, before saying it is inside a folder, and refuses null bytes and stream wrappers such as `phar://`
 * Maps a local URL to a file only inside the folder its address names, so `../../wp-config.php` on the end of an uploads URL is nothing
 * Never shows inline a type a browser would run (HTML, SVG, JavaScript and the rest), and sends `nosniff` so the bytes cannot argue otherwise
+* Takes the marks that reorder text out of a filename shown to people (`FileType::pretty()`), so `invoice` + U+202E + `fdp.exe` cannot pass for a PDF
 * Names a download in both RFC 6266 forms with control characters, direction overrides and path separators gone, so a name cannot spoof its extension or break the header
 * Writes zip entry names that cannot escape the archive when extracted -- no `..`, backslashes, drive letters or Windows dot-segments
 * Answers a range it cannot satisfy with 416, rather than with the whole file
