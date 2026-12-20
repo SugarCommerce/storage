@@ -227,7 +227,7 @@ final readonly class FileType {
 	 */
 	public static function kind_of_mime( string $mime_type ): string {
 		$mime_type = strtolower( trim( $mime_type ) );
-		[ $top ]   = array_pad( explode( '/', $mime_type, 2 ), 2, '' );
+		$top       = explode( '/', $mime_type, 2 )[0];
 
 		return match ( true ) {
 			'image' === $top => 'image',
